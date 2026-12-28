@@ -126,8 +126,6 @@ RAG_API_KEY=your_rag_api_key
 
 Replace every placeholder with the actual URL or API key.
 
-> Never commit `.env`, API keys, or credentials to GitHub.
-
 ## 5. External API Setup
 
 Sawtak AI uses two externally hosted API services:

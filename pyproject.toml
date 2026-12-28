@@ -1,0 +1,9 @@
+[project]
+name = "sawtak-ai-poc"
+version = "0.1.0"
+description = "Sawtak AI PoC - starting with audio transcription only"
+requires-python = ">=3.11,<3.13"
+dependencies = [
+    # Step 1: convert Egyptian Arabic voice recordings to text with timestamps
+    "faster-whisper>=1.1.0",
+]
