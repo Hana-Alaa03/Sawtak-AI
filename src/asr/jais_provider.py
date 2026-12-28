@@ -1,21 +1,17 @@
-import os
+from pathlib import Path
+
 import requests
 
-from pathlib import Path
-from dotenv import load_dotenv
-
 from src.asr.asr_provider import ASRProvider
-
-
-load_dotenv()
+from src.config.settings import SAWTAK_API_KEY, SAWTAK_ASR_URL
 
 
 class JaisProvider(ASRProvider):
 
     def __init__(self):
 
-        self.api_url = os.getenv("SAWTAK_ASR_URL")
-        self.api_key = os.getenv("SAWTAK_API_KEY")
+        self.api_url = SAWTAK_ASR_URL
+        self.api_key = SAWTAK_API_KEY
 
         if not self.api_url:
             raise ValueError("ASR API URL is missing.")

@@ -4,16 +4,7 @@ from html import escape
 import streamlit as st
 
 from src.database.models import create_chat, get_chat_summaries
-
-MIC_SVG = (
-    '<svg class="wa-inline-icon" width="13" height="13" viewBox="0 0 24 24" '
-    'fill="none" stroke="currentColor" stroke-width="2" '
-    'stroke-linecap="round" stroke-linejoin="round">'
-    '<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>'
-    '<path d="M19 10v2a7 7 0 0 1-14 0v-2"/>'
-    '<line x1="12" x2="12" y1="19" y2="22"/>'
-    '</svg>'
-)
+from src.ui.icons import MIC_ICON_SM
 
 
 def _format_chat_time(value):
@@ -50,7 +41,7 @@ def render_sidebar():
             st.markdown('<div class="wa-chats-title">Chats</div>', unsafe_allow_html=True)
 
         with add_col:
-            if st.button("＋", key="new_chat_button", help="New chat", use_container_width=True):
+            if st.button("＋", key="new_chat_button", help="New chat", width="stretch"):
                 st.session_state.show_new_chat_form = not st.session_state.show_new_chat_form
                 st.rerun()
 
@@ -65,9 +56,9 @@ def render_sidebar():
 
                 form_col, cancel_col = st.columns(2)
                 with form_col:
-                    create_clicked = st.form_submit_button("Create", use_container_width=True)
+                    create_clicked = st.form_submit_button("Create", width="stretch")
                 with cancel_col:
-                    cancel_clicked = st.form_submit_button("Cancel", use_container_width=True)
+                    cancel_clicked = st.form_submit_button("Cancel", width="stretch")
 
                 if create_clicked and chat_name.strip():
                     chat_id = create_chat(chat_name.strip())
@@ -92,7 +83,7 @@ def render_sidebar():
                 "All",
                 key="chat_filter_all",
                 type="primary" if st.session_state.chat_filter == "all" else "secondary",
-                use_container_width=True,
+                width="stretch",
             ):
                 st.session_state.chat_filter = "all"
         with filter_voice_col:
@@ -100,7 +91,7 @@ def render_sidebar():
                 "Voice",
                 key="chat_filter_voice",
                 type="primary" if st.session_state.chat_filter == "voice" else "secondary",
-                use_container_width=True,
+                width="stretch",
             ):
                 st.session_state.chat_filter = "voice"
 
@@ -138,7 +129,7 @@ def render_sidebar():
 
             is_voice = chat.get("message_type") == "voice"
             preview_html = (
-                f"{MIC_SVG}<span>{escape(raw_preview)}</span>"
+                f"{MIC_ICON_SM}<span>{escape(raw_preview)}</span>"
                 if is_voice
                 else f"<span>{escape(raw_preview)}</span>"
             )
@@ -154,7 +145,7 @@ def render_sidebar():
                     chat["name"],
                     key=f"chat_{chat_id}",
                     type="primary" if is_selected else "secondary",
-                    use_container_width=True,
+                    width="stretch",
                 )
 
                 avatar_col, details_col = st.columns([0.9, 4], vertical_alignment="center")
@@ -167,22 +158,18 @@ def render_sidebar():
                     )
 
                 with details_col:
-                    name_col, time_col = st.columns([3.5, 1.3], vertical_alignment="center")
-                    with name_col:
-                        name_class = (
-                            "wa-sidebar-chat-name wa-sidebar-chat-name-active"
-                            if is_selected
-                            else "wa-sidebar-chat-name"
-                        )
-                        st.markdown(
-                            f'<div class="{name_class}">{escape(chat["name"])}</div>',
-                            unsafe_allow_html=True,
-                        )
-                    with time_col:
-                        st.markdown(
-                            f'<div class="wa-chat-time">{escape(timestamp)}</div>',
-                            unsafe_allow_html=True,
-                        )
+                    name_class = (
+                        "wa-sidebar-chat-name wa-sidebar-chat-name-active"
+                        if is_selected
+                        else "wa-sidebar-chat-name"
+                    )
+                    st.markdown(
+                        f'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">'
+                        f'<div class="{name_class}">{escape(chat["name"])}</div>'
+                        f'<div class="wa-chat-time">{escape(timestamp)}</div>'
+                        f'</div>',
+                        unsafe_allow_html=True,
+                    )
 
                     st.markdown(
                         f'<div class="wa-chat-preview">{preview_html}</div>',

@@ -1,24 +1,16 @@
 
-import os
 from typing import Optional
 
-from dotenv import load_dotenv
 from google import genai
 from google.genai import types
 from pydantic import BaseModel, Field
 
+from src.config.settings import GEMINI_API_KEY
 
-# Load environment variables
-load_dotenv()
-
-GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
-
-if not GEMINI_API_KEY:
-    raise ValueError("GEMINI_API_KEY is missing from .env")
-
-
-# Gemini client
-gemini_client = genai.Client(api_key=GEMINI_API_KEY)
+def _get_gemini_client() -> genai.Client:
+    if not GEMINI_API_KEY:
+        raise ValueError("GEMINI_API_KEY is missing from .env")
+    return genai.Client(api_key=GEMINI_API_KEY)
 
 
 # ---------- Structured Output Schema ----------
@@ -194,7 +186,8 @@ def summarize_text(
 
     prompt = SUMMARIZATION_PROMPT + transcript
 
-    response = gemini_client.models.generate_content(
+    client = _get_gemini_client()
+    response = client.models.generate_content(
         model=model_id,
         contents=prompt,
         config=types.GenerateContentConfig(
